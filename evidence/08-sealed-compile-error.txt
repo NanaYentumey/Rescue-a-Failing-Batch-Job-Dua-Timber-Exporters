@@ -1,0 +1,9 @@
+# javac -d target/classes src/main/java/*.java (temporary change: added src/main/java/Transhipment.java with record Transhipment(String vessel, String id, long kg) implements Consignment, and listed Transhipment in the permits clause of Consignment; both reverted after this capture)
+src\main\java\BatchTally.java:96: error: the switch expression does not cover all possible input values
+        return switch (c) {
+               ^
+src\main\java\BatchTally.java:104: error: the switch expression does not cover all possible input values
+        return switch (c) {
+               ^
+2 errors
+# exit code: 1

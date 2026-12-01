@@ -38,9 +38,8 @@ public class BatchTally {
 
     static final int FIELD_COUNT = 4;
     static final long TIMEOUT_SECONDS = 60;
-
-    // One parsed manifest line, with the legal limit that applies to its consignment type.
-    record ManifestLine(String vessel, String id, long kg, long limitKg, String limitLabel) { }
+    static final long DOMESTIC_LIMIT_KG = 28_000L;
+    static final long EXPORT_LIMIT_KG = 26_000L;
 
     // Read one log file. Its vessel totals, overweight count and flags are kept locally and returned.
     // Any problem with the file ends the read with a ManifestException naming the file.
@@ -60,9 +59,9 @@ public class BatchTally {
         int lineNumber = 0;
         String text;
         while ((text = reader.readLine()) != null) {
-            ManifestLine line = parseLine(f, ++lineNumber, text);
+            Consignment line = parseLine(f, ++lineNumber, text);
             totals.merge(line.vessel(), line.kg(), Long::sum);
-            if (line.kg() > line.limitKg()) {
+            if (line.kg() > limitKg(line)) {
                 overweight++;
                 flags.add(flagText(line));
             }
@@ -71,7 +70,7 @@ public class BatchTally {
     }
 
     // Strict parse: exactly four fields, a numeric weight and a known consignment type.
-    static ManifestLine parseLine(Path file, int lineNumber, String line) {
+    static Consignment parseLine(Path file, int lineNumber, String line) {
         String[] p = line.split(",", -1);
         if (p.length != FIELD_COUNT) {
             throw new ManifestException(file, lineNumber, "expected " + FIELD_COUNT
@@ -83,17 +82,34 @@ public class BatchTally {
         } catch (NumberFormatException e) {
             throw new ManifestException(file, lineNumber, "weight is not a number: " + p[3], e);
         }
+        // The type is free text, so this switch needs a default: it rejects any unknown type.
         return switch (p[2]) {
-            case "DOMESTIC" -> new ManifestLine(p[0], p[1], kg, 28000, "domestic limit 28000");
-            case "EXPORT" -> new ManifestLine(p[0], p[1], kg, 26000, "export limit 26000");
+            case "DOMESTIC" -> new Domestic(p[0], p[1], kg);
+            case "EXPORT" -> new Export(p[0], p[1], kg);
             default -> throw new ManifestException(file, lineNumber,
                     "unknown consignment type: " + p[2], null);
         };
     }
 
-    static String flagText(ManifestLine line) {
+    // No default: Consignment is sealed, so a new type fails to compile here until it is handled.
+    static long limitKg(Consignment c) {
+        return switch (c) {
+            case Domestic d -> DOMESTIC_LIMIT_KG;
+            case Export e -> EXPORT_LIMIT_KG;
+        };
+    }
+
+    // No default, for the same reason as limitKg.
+    static String limitLabel(Consignment c) {
+        return switch (c) {
+            case Domestic d -> "domestic limit " + DOMESTIC_LIMIT_KG;
+            case Export e -> "export limit " + EXPORT_LIMIT_KG;
+        };
+    }
+
+    static String flagText(Consignment line) {
         return "Overweight: " + line.id() + " on " + line.vessel() + ", " + line.kg()
-                + " kg (" + line.limitLabel() + ")";
+                + " kg (" + limitLabel(line) + ")";
     }
 
     long tally(int threads) throws Exception {
