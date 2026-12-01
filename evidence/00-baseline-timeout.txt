@@ -1,0 +1,9 @@
+# java -cp "target/classes;target/probes" TimeoutProbe (tally(1) on clean data/, last file delayed 65 s inside the probe, starter waits 60 s in awaitTermination, probe compiled against the unmodified starter)
+TimeoutProbe: tally(1) on 150 files, last file VESSEL_150_manifest.log delayed 65 s
+tally returned after 60 s with no error
+vessels reported: 149 (files: 150)
+returned grand total: 190584915
+expected grand total: 191802923
+difference: 1218008
+last file true total (read separately): 1218008
+# exit code: 0

@@ -1,0 +1,526 @@
+# java -cp target\classes BatchTally run, 20 times, each in a fresh JVM (8 threads, clean data/, unmodified starter). Per run: first two stdout lines, then every stderr line starting with 'Exception in thread' (stack trace bodies omitted), then the exit code.
+# run 1
+161 vessels loaded, 153902667 kg in total.
+222 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-30" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-28" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-27" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-32" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-31" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-29" java.util.ConcurrentModificationException
+# exit code: 0
+# run 2
+155 vessels loaded, 171615343 kg in total.
+227 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-30" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-31" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-27" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-29" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-35" java.util.ConcurrentModificationException
+# exit code: 0
+# run 3
+151 vessels loaded, 178842071 kg in total.
+239 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+# exit code: 0
+# run 4
+152 vessels loaded, 176543760 kg in total.
+235 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-1" Exception in thread "pool-1-thread-4" Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+# exit code: 0
+# run 5
+156 vessels loaded, 172754647 kg in total.
+228 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-28" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-29" Exception in thread "pool-1-thread-27" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-32" java.util.ConcurrentModificationException
+# exit code: 0
+# run 6
+152 vessels loaded, 174235322 kg in total.
+230 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-7" Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+# exit code: 0
+# run 7
+152 vessels loaded, 175381466 kg in total.
+225 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-7" Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+# exit code: 0
+# run 8
+151 vessels loaded, 174049972 kg in total.
+231 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-3" Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-27" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-29" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-30" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-33" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-31" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-32" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-34" java.util.ConcurrentModificationException
+# exit code: 0
+# run 9
+152 vessels loaded, 175654537 kg in total.
+233 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-29" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" java.util.ConcurrentModificationException
+# exit code: 0
+# run 10
+152 vessels loaded, 172933134 kg in total.
+227 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-8" Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" Exception in thread "pool-1-thread-28" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-27" java.util.ConcurrentModificationException
+# exit code: 0
+# run 11
+151 vessels loaded, 176340893 kg in total.
+227 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-4" Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+# exit code: 0
+# run 12
+159 vessels loaded, 171532132 kg in total.
+224 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-6" Exception in thread "pool-1-thread-3" Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-28" java.util.ConcurrentModificationException
+# exit code: 0
+# run 13
+151 vessels loaded, 176648038 kg in total.
+229 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+# exit code: 0
+# run 14
+156 vessels loaded, 170102911 kg in total.
+223 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-7" Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-30" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-27" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-28" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-29" java.util.ConcurrentModificationException
+# exit code: 0
+# run 15
+151 vessels loaded, 184045506 kg in total.
+240 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-6" Exception in thread "pool-1-thread-8" Exception in thread "pool-1-thread-1" Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+# exit code: 0
+# run 16
+152 vessels loaded, 168722276 kg in total.
+232 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-27" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-28" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+# exit code: 0
+# run 17
+152 vessels loaded, 174876249 kg in total.
+224 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-2" Exception in thread "pool-1-thread-7" Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-27" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-28" java.util.ConcurrentModificationException
+# exit code: 0
+# run 18
+155 vessels loaded, 174043984 kg in total.
+226 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-25" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-27" java.util.ConcurrentModificationException
+# exit code: 0
+# run 19
+155 vessels loaded, 172520374 kg in total.
+226 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-24" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-20" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-28" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-31" java.util.ConcurrentModificationException
+# exit code: 0
+# run 20
+156 vessels loaded, 176561958 kg in total.
+224 containers over their legal limit, for example:
+Exception in thread "pool-1-thread-5" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-7" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-3" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-10" Exception in thread "pool-1-thread-4" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-9" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-11" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-6" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-13" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-12" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-14" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-16" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-1" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-15" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-19" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-18" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-21" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-23" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-2" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-17" Exception in thread "pool-1-thread-8" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-26" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-22" java.util.ConcurrentModificationException
+Exception in thread "pool-1-thread-29" java.util.ConcurrentModificationException
+# exit code: 0
+# matched: 0 of 20

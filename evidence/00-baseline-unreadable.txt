@@ -1,0 +1,7 @@
+# java -cp <project>\target\classes BatchTally run (8 threads) in a temporary copy holding the clean data\VESSEL_001_manifest.log plus an empty directory named data\bad.log. Clean file total 1273381 kg, 2 overweight.
+could not read data\bad.log: data\bad.log (Access is denied)
+1 vessels loaded, 1273381 kg in total.
+2 containers over their legal limit, for example:
+  Overweight: DUA001-23 on VESSEL_001, 26334 kg (export limit 26000)
+  Overweight: DUA001-27 on VESSEL_001, 26156 kg (export limit 26000)
+# exit code: 0

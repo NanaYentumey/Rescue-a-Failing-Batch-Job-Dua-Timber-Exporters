@@ -1,0 +1,9 @@
+# java -cp "target/classes;target/probes" CrashProbe 200 16 (200 runs of tally(16), clean data/, probe compiled against the unmodified starter)
+CrashProbe: 200 runs of tally(16) on 150 files; expected grand 191802923, overweight 251, flags 251, vessels 150
+all runs (200): any figure wrong 200, wrong grand total 190, wrong overweight count 65, wrong flag count 192, wrong vessel count 174, with a crashed worker 23
+runs without a crashed worker (177): any figure wrong 177, wrong grand total 167, wrong overweight count 43, wrong flag count 169, wrong vessel count 156, with a crashed worker 0
+uncaught worker exceptions: 876
+  513 x java.lang.NullPointerException (no frame in BatchTally or java.util)
+  70 x java.lang.NullPointerException at BatchTally.addWarning:70
+  293 x java.util.ConcurrentModificationException at java.util.ArrayList$Itr.checkForComodification:1095
+# exit code: 0

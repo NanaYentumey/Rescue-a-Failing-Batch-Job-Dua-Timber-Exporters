@@ -1,0 +1,15 @@
+# java -cp <project>\target\classes BatchTally run (8 threads) in a temporary copy holding only data\VESSEL_001_manifest.log, with the line 'VESSEL_001,DUA001-61,EXPORT,abc' inserted after line 30 (it becomes line 31). Clean file total 1273381 kg, 2 overweight; total of lines 1 to 30 is 612716 kg, 2 overweight.
+Exception in thread "pool-1-thread-1" java.lang.NumberFormatException: For input string: "abc"
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Long.parseLong(Long.java:709)
+	at java.base/java.lang.Long.parseLong(Long.java:832)
+	at BatchTally.processFile(BatchTally.java:47)
+	at BatchTally.lambda$tally$0(BatchTally.java:78)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+1 vessels loaded, 612716 kg in total.
+2 containers over their legal limit, for example:
+  Overweight: DUA001-23 on VESSEL_001, 26334 kg (export limit 26000)
+  Overweight: DUA001-27 on VESSEL_001, 26156 kg (export limit 26000)
+# exit code: 0

@@ -1,0 +1,14 @@
+# java -cp target\classes BatchTally stress 500 8 (500 runs, 8 threads, clean data/, unmodified starter)
+run 0: grand 174635290 (expected 191802923), overweight containers 231 (expected 251), overweight flags 207 (expected 251), a worker thread crashed
+run 1: grand 187030902 (expected 191802923), overweight containers 241 (expected 251), overweight flags 235 (expected 251), a worker thread crashed
+run 2: grand 182127107 (expected 191802923), overweight containers 235 (expected 251), overweight flags 223 (expected 251), a worker thread crashed
+run 3: grand 186787406 (expected 191802923), overweight containers 242 (expected 251), overweight flags 235 (expected 251), a worker thread crashed
+run 4: grand 180680729 (expected 191802923), overweight containers 242 (expected 251), overweight flags 228 (expected 251), a worker thread crashed
+run 5: grand 181983948 (expected 191802923), overweight containers 239 (expected 251), overweight flags 227 (expected 251), a worker thread crashed
+run 6: grand 191434840 (expected 191802923), overweight containers 251 (expected 251), overweight flags 239 (expected 251)
+run 7: grand 191802923 (expected 191802923), overweight containers 251 (expected 251), overweight flags 235 (expected 251)
+run 8: grand 191802923 (expected 191802923), overweight containers 251 (expected 251), overweight flags 241 (expected 251)
+run 9: grand 191674818 (expected 191802923), overweight containers 250 (expected 251), overweight flags 243 (expected 251)
+--- 500 runs on 8 threads: 500 wrong, 19 with a crashed worker, 0 correct
+--- log readers opened: 75000, closed: 0
+# exit code: 0
