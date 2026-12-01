@@ -98,14 +98,22 @@ public class BatchTally {
 
     long tally(int threads) throws Exception {
         List<Path> files = listData();
-        ExecutorService pool = Executors.newFixedThreadPool(threads);
-        List<Future<FileResult>> futures = new ArrayList<>();
-        for (Path f : files) {
-            futures.add(pool.submit(() -> readFile(f)));
+        List<FileResult> results;
+        // close() shuts the pool down and waits for running tasks, so no worker outlives tally.
+        try (ExecutorService pool = Executors.newFixedThreadPool(threads)) {
+            List<Future<FileResult>> futures = new ArrayList<>();
+            for (Path f : files) {
+                futures.add(pool.submit(() -> readFile(f)));
+            }
+            try {
+                results = collect(files, futures);
+            } catch (RuntimeException e) {
+                // A timeout or failed file ends the run. Cancel queued files so close() does not
+                // wait for them, then pass the failure on. No partial totals are kept.
+                pool.shutdownNow();
+                throw e;
+            }
         }
-        pool.shutdown();
-        pool.awaitTermination(1, TimeUnit.MINUTES);
-        List<FileResult> results = collect(files, futures);
         vesselTotals = mergeTotals(results);
         overweightContainers = sumOverweight(results);
         warnings = mergeWarnings(results);

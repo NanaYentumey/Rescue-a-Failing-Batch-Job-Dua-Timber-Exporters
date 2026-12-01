@@ -1,0 +1,12 @@
+# run, 8 threads, clean data, TIMEOUT_SECONDS temporarily 0 (reverted to 60 before commit)
+Exception in thread "main" ManifestException: data\VESSEL_001_manifest.log: not read within 0 s
+	at BatchTally.await(BatchTally.java:143)
+	at BatchTally.collect(BatchTally.java:129)
+	at BatchTally.tally(BatchTally.java:109)
+	at BatchTally.runOnce(BatchTally.java:178)
+	at BatchTally.main(BatchTally.java:35)
+Caused by: java.util.concurrent.TimeoutException
+	at java.base/java.util.concurrent.FutureTask.get(FutureTask.java:204)
+	at BatchTally.await(BatchTally.java:136)
+	... 4 more
+# exit code: 1
