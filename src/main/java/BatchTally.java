@@ -17,8 +17,9 @@ public class BatchTally {
 
     // Kilograms loaded per vessel. Written only by the calling thread, after the pool has finished.
     Map<String, Long> vesselTotals = Map.of();
-    // Shared tallies. These are final, so they are safe to share... right?
-    long overweightContainers = 0;                                   // containers over their legal limit
+    // Containers over their legal limit. Written only by the calling thread, after the pool has finished.
+    long overweightContainers = 0;
+    // Shared tally. This is final, so it is safe to share... right?
     final List<String> warnings = new ArrayList<>();     // one flag per overweight container
 
     // Counts every log reader opened and closed. The stress mode reports them.
@@ -35,9 +36,10 @@ public class BatchTally {
         }
     }
 
-    // Read one log file. Its vessel totals go into a local map that is returned to the caller.
+    // Read one log file. Its vessel totals and overweight count are kept locally and returned to the caller.
     FileResult readFile(Path f) {
         Map<String, Long> totals = new HashMap<>();
+        long overweight = 0;
         try {
             BufferedReader r = openLog(f);
             String line;
@@ -50,13 +52,13 @@ public class BatchTally {
                 if (type.equals("DOMESTIC")) {
                     totals.merge(key, value, Long::sum);
                     if (value > 28000) {
-                        overweightContainers = overweightContainers + 1;
+                        overweight++;
                         addWarning("Overweight: " + id + " on " + key + ", " + value + " kg (domestic limit 28000)");
                     }
                 } else if (type.equals("EXPORT")) {
                     totals.merge(key, value, Long::sum);
                     if (value > 26000) {
-                        overweightContainers = overweightContainers + 1;
+                        overweight++;
                         addWarning("Overweight: " + id + " on " + key + ", " + value + " kg (export limit 26000)");
                     }
                 }
@@ -64,7 +66,7 @@ public class BatchTally {
         } catch (IOException e) {
             System.out.println("could not read " + f + ": " + e.getMessage());
         }
-        return new FileResult(totals);
+        return new FileResult(totals, overweight);
     }
 
     void addWarning(String msg) {
@@ -76,14 +78,15 @@ public class BatchTally {
     }
 
     long tally(int threads) throws Exception {
-        overweightContainers = 0; warnings.clear();
-        // The queue is the only object the workers write to for totals: one add per file.
+        warnings.clear();
+        // The queue is the only object the workers write to for totals and counts: one add per file.
         Queue<FileResult> results = new ConcurrentLinkedQueue<>();
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         for (Path f : listData()) pool.execute(() -> results.add(readFile(f)));
         pool.shutdown();
         pool.awaitTermination(1, TimeUnit.MINUTES);
         vesselTotals = mergeTotals(results);
+        overweightContainers = sumOverweight(results);
         long grand = 0;
         for (long v : vesselTotals.values()) grand += v;
         return grand;
@@ -96,6 +99,15 @@ public class BatchTally {
             result.totals().forEach((vessel, kg) -> merged.merge(vessel, kg, Long::sum));
         }
         return merged;
+    }
+
+    // Runs on the calling thread only, after the pool has finished.
+    static long sumOverweight(Iterable<FileResult> results) {
+        long sum = 0;
+        for (FileResult result : results) {
+            sum += result.overweight();
+        }
+        return sum;
     }
 
     void runOnce() throws Exception {
