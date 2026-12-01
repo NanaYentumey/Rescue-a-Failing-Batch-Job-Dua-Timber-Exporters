@@ -1,0 +1,17 @@
+# java -cp <project>\target\classes BatchTally run (8 threads) in a temporary copy holding only data\VESSEL_001_manifest.log, with the line 'VESSEL_001,DUA001-61,EXPORT,abc' inserted after line 30 (it becomes line 31). Clean file total 1273381 kg, 2 overweight; total of lines 1 to 30 is 612716 kg, 2 overweight. Expected now: an error naming the file and line 31 with a NumberFormatException cause, no report, non-zero exit.
+Exception in thread "main" ManifestException: data\VESSEL_001_manifest.log line 31: weight is not a number: abc
+	at BatchTally.parseLine(BatchTally.java:84)
+	at BatchTally.readLines(BatchTally.java:63)
+	at BatchTally.readFile(BatchTally.java:50)
+	at BatchTally.lambda$tally$0(BatchTally.java:106)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.lang.NumberFormatException: For input string: "abc"
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Long.parseLong(Long.java:709)
+	at java.base/java.lang.Long.parseLong(Long.java:832)
+	at BatchTally.parseLine(BatchTally.java:82)
+	... 7 more
+# exit code: 1

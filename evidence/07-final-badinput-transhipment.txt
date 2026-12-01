@@ -1,0 +1,11 @@
+# java -cp <project>\target\classes BatchTally run (8 threads) in a temporary copy holding only data\VESSEL_001_manifest.log, with the line 'VESSEL_001,DUA001-61,TRANSHIPMENT,9000' inserted after line 30 (it becomes line 31). Clean file total 1273381 kg, 2 overweight; the 9000 kg line is left out if skipped. Expected now: an error naming the file and line 31 for the unknown type, no report, non-zero exit.
+Exception in thread "main" ManifestException: data\VESSEL_001_manifest.log line 31: unknown consignment type: TRANSHIPMENT
+	at BatchTally.parseLine(BatchTally.java:89)
+	at BatchTally.readLines(BatchTally.java:63)
+	at BatchTally.readFile(BatchTally.java:50)
+	at BatchTally.lambda$tally$0(BatchTally.java:106)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+# exit code: 1
