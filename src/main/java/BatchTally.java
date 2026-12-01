@@ -16,6 +16,17 @@ public class BatchTally {
     static final int RECORDS_PER_FILE = 60;
     static final Path DATA = Paths.get("data");
 
+    // Folder holding the manifest files this tally reads.
+    final Path dataDir;
+
+    BatchTally() {
+        this(DATA);
+    }
+
+    BatchTally(Path dataDir) {
+        this.dataDir = dataDir;
+    }
+
     // Kilograms loaded per vessel. Written only by the calling thread, after the pool has finished.
     Map<String, Long> vesselTotals = Map.of();
     // Containers over their legal limit. Written only by the calling thread, after the pool has finished.
@@ -237,9 +248,9 @@ public class BatchTally {
         };
     }
 
-    static List<Path> listData() throws IOException {
+    List<Path> listData() throws IOException {
         List<Path> out = new ArrayList<>();
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(DATA, "*.log")) {
+        try (DirectoryStream<Path> ds = Files.newDirectoryStream(dataDir, "*.log")) {
             for (Path p : ds) out.add(p);
         }
         out.sort(Comparator.naturalOrder());
