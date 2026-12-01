@@ -36,53 +36,107 @@ public class BatchTally {
         }
     }
 
+    static final int FIELD_COUNT = 4;
+    static final long TIMEOUT_SECONDS = 60;
+
+    // One parsed manifest line, with the legal limit that applies to its consignment type.
+    record ManifestLine(String vessel, String id, long kg, long limitKg, String limitLabel) { }
+
     // Read one log file. Its vessel totals, overweight count and flags are kept locally and returned.
+    // Any problem with the file ends the read with a ManifestException naming the file.
     FileResult readFile(Path f) {
+        // try-with-resources closes the reader on success and on every exception path.
+        try (BufferedReader reader = openLog(f)) {
+            return readLines(f, reader);
+        } catch (IOException e) {
+            throw new ManifestException(f, "could not read the file", e);
+        }
+    }
+
+    static FileResult readLines(Path f, BufferedReader reader) throws IOException {
         Map<String, Long> totals = new HashMap<>();
         long overweight = 0;
         List<String> flags = new ArrayList<>();
-        // try-with-resources closes the reader on success and on every exception path.
-        try (BufferedReader reader = openLog(f)) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] p = line.split(",");
-                String key = p[0];
-                String id = p[1];
-                String type = p[2];
-                long value = Long.parseLong(p[3]);
-                if (type.equals("DOMESTIC")) {
-                    totals.merge(key, value, Long::sum);
-                    if (value > 28000) {
-                        overweight++;
-                        flags.add("Overweight: " + id + " on " + key + ", " + value + " kg (domestic limit 28000)");
-                    }
-                } else if (type.equals("EXPORT")) {
-                    totals.merge(key, value, Long::sum);
-                    if (value > 26000) {
-                        overweight++;
-                        flags.add("Overweight: " + id + " on " + key + ", " + value + " kg (export limit 26000)");
-                    }
-                }
+        int lineNumber = 0;
+        String text;
+        while ((text = reader.readLine()) != null) {
+            ManifestLine line = parseLine(f, ++lineNumber, text);
+            totals.merge(line.vessel(), line.kg(), Long::sum);
+            if (line.kg() > line.limitKg()) {
+                overweight++;
+                flags.add(flagText(line));
             }
-        } catch (IOException e) {
-            System.out.println("could not read " + f + ": " + e.getMessage());
         }
         return new FileResult(totals, overweight, flags);
     }
 
+    // Strict parse: exactly four fields, a numeric weight and a known consignment type.
+    static ManifestLine parseLine(Path file, int lineNumber, String line) {
+        String[] p = line.split(",", -1);
+        if (p.length != FIELD_COUNT) {
+            throw new ManifestException(file, lineNumber, "expected " + FIELD_COUNT
+                    + " fields but found " + p.length + ": " + line, null);
+        }
+        long kg;
+        try {
+            kg = Long.parseLong(p[3]);
+        } catch (NumberFormatException e) {
+            throw new ManifestException(file, lineNumber, "weight is not a number: " + p[3], e);
+        }
+        return switch (p[2]) {
+            case "DOMESTIC" -> new ManifestLine(p[0], p[1], kg, 28000, "domestic limit 28000");
+            case "EXPORT" -> new ManifestLine(p[0], p[1], kg, 26000, "export limit 26000");
+            default -> throw new ManifestException(file, lineNumber,
+                    "unknown consignment type: " + p[2], null);
+        };
+    }
+
+    static String flagText(ManifestLine line) {
+        return "Overweight: " + line.id() + " on " + line.vessel() + ", " + line.kg()
+                + " kg (" + line.limitLabel() + ")";
+    }
+
     long tally(int threads) throws Exception {
-        // The queue is the only object the workers write to: one add per file.
-        Queue<FileResult> results = new ConcurrentLinkedQueue<>();
+        List<Path> files = listData();
         ExecutorService pool = Executors.newFixedThreadPool(threads);
-        for (Path f : listData()) pool.execute(() -> results.add(readFile(f)));
+        List<Future<FileResult>> futures = new ArrayList<>();
+        for (Path f : files) {
+            futures.add(pool.submit(() -> readFile(f)));
+        }
         pool.shutdown();
         pool.awaitTermination(1, TimeUnit.MINUTES);
+        List<FileResult> results = collect(files, futures);
         vesselTotals = mergeTotals(results);
         overweightContainers = sumOverweight(results);
         warnings = mergeWarnings(results);
         long grand = 0;
         for (long v : vesselTotals.values()) grand += v;
         return grand;
+    }
+
+    // Collects the results in file order. The first failed file ends the run with its cause.
+    static List<FileResult> collect(List<Path> files, List<Future<FileResult>> futures) {
+        List<FileResult> results = new ArrayList<>();
+        for (int i = 0; i < futures.size(); i++) {
+            results.add(await(files.get(i), futures.get(i)));
+        }
+        return results;
+    }
+
+    static FileResult await(Path file, Future<FileResult> future) {
+        try {
+            return future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof ManifestException m) {
+                throw m;
+            }
+            throw new ManifestException(file, "worker failed", e.getCause());
+        } catch (TimeoutException e) {
+            throw new ManifestException(file, "not read within " + TIMEOUT_SECONDS + " s", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ManifestException(file, "interrupted while waiting for the result", e);
+        }
     }
 
     // Runs on the calling thread only, so a plain HashMap is safe here.
@@ -184,7 +238,19 @@ public class BatchTally {
         for (int i = 0; i < runs; i++) {
             int before = crashedWorkers.get();
             BatchTally job = new BatchTally();
-            long grand = job.tally(threads);
+            long grand;
+            try {
+                grand = job.tally(threads);
+            } catch (ManifestException ex) {
+                // With submit() a worker failure reaches the caller here, not the uncaught
+                // handler. The run is counted as wrong and with a crashed worker.
+                wrong++;
+                crashedRuns++;
+                if (shown++ < 10) {
+                    System.out.println("run " + i + ": failed, a worker thread crashed: " + ex);
+                }
+                continue;
+            }
             boolean crashed = crashedWorkers.get() > before;
             boolean bad = grand != expGrand || job.overweightContainers != expScalar || job.warnings.size() != expWarnings;
             if (crashed) crashedRuns++;

@@ -1,0 +1,17 @@
+# java -cp <project>\target\classes BatchTally run (8 threads) in a temporary copy holding the clean data\VESSEL_001_manifest.log plus an empty directory named data\bad.log. Clean file total 1273381 kg, 2 overweight. Expected now: an error naming data\bad.log with an IOException cause, no report, non-zero exit.
+Exception in thread "main" ManifestException: data\bad.log: could not read the file
+	at BatchTally.readFile(BatchTally.java:52)
+	at BatchTally.lambda$tally$0(BatchTally.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: java.io.FileNotFoundException: data\bad.log (Access is denied)
+	at java.base/java.io.FileInputStream.open0(Native Method)
+	at java.base/java.io.FileInputStream.open(FileInputStream.java:213)
+	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152)
+	at java.base/java.io.FileReader.<init>(FileReader.java:75)
+	at BatchTally.openLog(BatchTally.java:178)
+	at BatchTally.readFile(BatchTally.java:49)
+	... 5 more
+# exit code: 1

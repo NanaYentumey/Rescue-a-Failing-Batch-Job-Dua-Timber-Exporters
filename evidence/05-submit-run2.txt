@@ -1,0 +1,4 @@
+# java -cp target\classes BatchTally stress 200 16 (16 threads), clean data, after the submit and Future.get fix (run 2 of 5)
+--- 200 runs on 16 threads: 0 wrong, 0 with a crashed worker, 200 correct
+--- log readers opened: 30000, closed: 30000
+# exit code: 0
