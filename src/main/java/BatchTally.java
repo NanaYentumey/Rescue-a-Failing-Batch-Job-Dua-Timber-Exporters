@@ -41,10 +41,10 @@ public class BatchTally {
         Map<String, Long> totals = new HashMap<>();
         long overweight = 0;
         List<String> flags = new ArrayList<>();
-        try {
-            BufferedReader r = openLog(f);
+        // try-with-resources closes the reader on success and on every exception path.
+        try (BufferedReader reader = openLog(f)) {
             String line;
-            while ((line = r.readLine()) != null) {
+            while ((line = reader.readLine()) != null) {
                 String[] p = line.split(",");
                 String key = p[0];
                 String id = p[1];
