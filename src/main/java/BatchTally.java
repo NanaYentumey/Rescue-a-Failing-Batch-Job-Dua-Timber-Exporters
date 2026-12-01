@@ -3,6 +3,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 // Dua Timber Exporters: daily manifest tally.
 // Reads the port's manifest files, one per vessel, totals the weight loaded on each
@@ -21,6 +22,8 @@ public class BatchTally {
     long overweightContainers = 0;
     // One flag per overweight container. Written only by the calling thread, after the pool has finished.
     List<String> warnings = List.of();
+    // Overweight containers per vessel. Written only by the calling thread, after the pool has finished.
+    Map<String, Long> overweightByVessel = Map.of();
 
     // Counts every log reader opened and closed. The stress mode reports them.
     static final AtomicInteger READERS_OPENED = new AtomicInteger();
@@ -30,6 +33,7 @@ public class BatchTally {
         String cmd = args.length > 0 ? args[0] : "run";
         switch (cmd) {
             case "generate" -> generate();
+            case "summary" -> new BatchTally().summaryOnce();
             case "stress" -> stress(args.length > 1 ? Integer.parseInt(args[1]) : 200,
                                     args.length > 2 ? Integer.parseInt(args[2]) : 16);
             default -> new BatchTally().runOnce();
@@ -40,6 +44,7 @@ public class BatchTally {
     static final long TIMEOUT_SECONDS = 60;
     static final long DOMESTIC_LIMIT_KG = 28_000L;
     static final long EXPORT_LIMIT_KG = 26_000L;
+    static final int SUMMARY_LIMIT = 5;
 
     // Read one log file. Its vessel totals, overweight count and flags are kept locally and returned.
     // Any problem with the file ends the read with a ManifestException naming the file.
@@ -56,6 +61,7 @@ public class BatchTally {
         Map<String, Long> totals = new HashMap<>();
         long overweight = 0;
         List<String> flags = new ArrayList<>();
+        Map<String, Long> overweightByVessel = new HashMap<>();
         int lineNumber = 0;
         String text;
         while ((text = reader.readLine()) != null) {
@@ -64,9 +70,10 @@ public class BatchTally {
             if (line.kg() > limitKg(line)) {
                 overweight++;
                 flags.add(flagText(line));
+                overweightByVessel.merge(line.vessel(), 1L, Long::sum);
             }
         }
-        return new FileResult(totals, overweight, flags);
+        return new FileResult(totals, overweight, flags, overweightByVessel);
     }
 
     // Strict parse: exactly four fields, a numeric weight and a known consignment type.
@@ -131,6 +138,7 @@ public class BatchTally {
             }
         }
         vesselTotals = mergeTotals(results);
+        overweightByVessel = mergeCounts(results, FileResult::overweightByVessel);
         overweightContainers = sumOverweight(results);
         warnings = mergeWarnings(results);
         long grand = 0;
@@ -165,9 +173,15 @@ public class BatchTally {
 
     // Runs on the calling thread only, so a plain HashMap is safe here.
     static Map<String, Long> mergeTotals(Iterable<FileResult> results) {
+        return mergeCounts(results, FileResult::totals);
+    }
+
+    // Adds up one per-vessel map from every file. Runs on the calling thread only.
+    static Map<String, Long> mergeCounts(Iterable<FileResult> results,
+            Function<FileResult, Map<String, Long>> part) {
         Map<String, Long> merged = new HashMap<>();
         for (FileResult result : results) {
-            result.totals().forEach((vessel, kg) -> merged.merge(vessel, kg, Long::sum));
+            part.apply(result).forEach((vessel, n) -> merged.merge(vessel, n, Long::sum));
         }
         return merged;
     }
@@ -195,6 +209,22 @@ public class BatchTally {
         System.out.println(vesselTotals.size() + " vessels loaded, " + grand + " kg in total.");
         System.out.println(overweightContainers + " containers over their legal limit, for example:");
         warnings.stream().limit(5).forEach(w -> System.out.println("  " + w));
+    }
+
+    void summaryOnce() throws Exception {
+        tally(8);
+        System.out.println("Vessels with most overweight containers:");
+        topOverweight(overweightByVessel, SUMMARY_LIMIT)
+                .forEach(e -> System.out.println("  " + e.getKey() + ": " + e.getValue()));
+    }
+
+    // Sorted by count descending, then by vessel name, limited to the given number of vessels.
+    static List<Map.Entry<String, Long>> topOverweight(Map<String, Long> counts, int limit) {
+        return counts.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed()
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .limit(limit)
+                .toList();
     }
 
     static BufferedReader openLog(Path f) throws IOException {

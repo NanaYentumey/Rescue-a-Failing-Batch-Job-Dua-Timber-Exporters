@@ -1,0 +1,8 @@
+# java -cp target\classes BatchTally summary (8 threads, clean data in data/)
+Vessels with most overweight containers:
+  VESSEL_025: 7
+  VESSEL_062: 6
+  VESSEL_063: 5
+  VESSEL_114: 5
+  VESSEL_020: 4
+# exit code: 0
