@@ -50,6 +50,8 @@ public class BatchTally {
     static final int DEFAULT_STRESS_THREADS = 16;
     // The stress command prints at most this many per-run lines.
     static final int STRESS_LINES_SHOWN = 10;
+    // Exit code of run and summary when the tally fails.
+    static final int EXIT_FAILURE = 1;
 
     // generate: fixed seed so the sample data and EXPECTED.txt are the same every time.
     static final long GENERATE_SEED = 42;
@@ -92,11 +94,37 @@ public class BatchTally {
         String cmd = args.length > 0 ? args[0] : "run";
         switch (cmd) {
             case "generate" -> generate();
-            case "summary" -> new BatchTally().summaryOnce();
+            case "summary" -> reportFailure(() -> new BatchTally().summaryOnce());
             case "stress" -> stress(intArg(args, 1, DEFAULT_STRESS_RUNS),
                     intArg(args, 2, DEFAULT_STRESS_THREADS));
-            default -> new BatchTally().runOnce();
+            default -> reportFailure(() -> new BatchTally().runOnce());
         }
+    }
+
+    // A command that may end with a ManifestException.
+    interface Command {
+        void run() throws Exception;
+    }
+
+    // A failed run prints a short error with its causes instead of a stack trace, then exits.
+    // Only ManifestException is handled here; anything else is a bug and keeps its stack trace.
+    static void reportFailure(Command command) throws Exception {
+        try {
+            command.run();
+        } catch (ManifestException e) {
+            errorLines(e).forEach(System.err::println);
+            System.exit(EXIT_FAILURE);
+        }
+    }
+
+    // "error: <message>", then one "  caused by: <class>: <message>" line per cause in the chain.
+    static List<String> errorLines(ManifestException e) {
+        List<String> lines = new ArrayList<>();
+        lines.add("error: " + e.getMessage());
+        for (Throwable c = e.getCause(); c != null; c = c.getCause()) {
+            lines.add("  caused by: " + c.getClass().getName() + ": " + c.getMessage());
+        }
+        return lines;
     }
 
     static int intArg(String[] args, int index, int fallback) {

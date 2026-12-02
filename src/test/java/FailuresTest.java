@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -32,6 +33,17 @@ class FailuresTest {
         assertTrue(e.getMessage().contains("bad.log line 2"), e.getMessage());
         assertInstanceOf(NumberFormatException.class, e.getCause());
         assertTrue(e.getCause().getMessage().contains("26000kg"), e.getCause().getMessage());
+    }
+
+    @Test
+    void failedRunErrorNamesFileLineAndCause() throws Exception {
+        Manifests.write(dir, "bad.log", GOOD, "VESSEL_001,DUA001-02,EXPORT,abc");
+        List<String> lines = BatchTally.errorLines(failingRun());
+        assertEquals(2, lines.size(), lines.toString());
+        assertTrue(lines.get(0).startsWith("error: "), lines.get(0));
+        assertTrue(lines.get(0).contains("bad.log line 2"), lines.get(0));
+        assertEquals("  caused by: java.lang.NumberFormatException: For input string: \"abc\"",
+                lines.get(1));
     }
 
     @Test

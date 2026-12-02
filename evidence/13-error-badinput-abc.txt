@@ -1,0 +1,4 @@
+# java -cp <project>\target\classes BatchTally run (8 threads) in a temporary copy holding only data\VESSEL_001_manifest.log, with the line 'VESSEL_001,DUA001-61,EXPORT,abc' inserted after line 30 (it becomes line 31). Clean file total 1273381 kg, 2 overweight; total of lines 1 to 30 is 612716 kg, 2 overweight. Expected now: 'error:' naming the file and line 31, a 'caused by:' line for the NumberFormatException, no stack trace, no report, exit code 1.
+error: data\VESSEL_001_manifest.log line 31: weight is not a number: abc
+  caused by: java.lang.NumberFormatException: For input string: "abc"
+# exit code: 1

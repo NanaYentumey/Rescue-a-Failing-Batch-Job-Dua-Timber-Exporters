@@ -1,0 +1,4 @@
+# java -cp <project>\target\classes BatchTally run (8 threads) in a temporary copy holding the clean data\VESSEL_001_manifest.log plus an empty directory named data\bad.log. Clean file total 1273381 kg, 2 overweight. Expected now: 'error:' naming data\bad.log, a 'caused by:' line for the IOException, no stack trace, no report, exit code 1.
+error: data\bad.log: could not read the file
+  caused by: java.io.FileNotFoundException: data\bad.log (Access is denied)
+# exit code: 1
