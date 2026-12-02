@@ -9,11 +9,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
-import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -29,10 +26,8 @@ import java.util.function.Function;
 // Domestic and export consignments have different limits.
 public class BatchTally {
 
-    static final int FILES = 150;
-    static final int RECORDS_PER_FILE = 60;
+    // Default folder for the manifests, also used by DataGenerator and StressRunner.
     static final Path DATA = Paths.get("data");
-    static final String EXPECTED_FILE = "EXPECTED.txt";
 
     static final int FIELD_COUNT = 4;
     // Limit for one whole run, not for each file.
@@ -46,17 +41,8 @@ public class BatchTally {
     static final int RUN_THREADS = 8;
     // Number of example flags the run command prints.
     static final int EXAMPLE_FLAGS = 5;
-    static final int DEFAULT_STRESS_RUNS = 200;
-    static final int DEFAULT_STRESS_THREADS = 16;
-    // The stress command prints at most this many per-run lines.
-    static final int STRESS_LINES_SHOWN = 10;
     // Exit code of run and summary when the tally fails.
     static final int EXIT_FAILURE = 1;
-
-    // generate: fixed seed so the sample data and EXPECTED.txt are the same every time.
-    static final long GENERATE_SEED = 42;
-    static final int GENERATE_MIN_KG = 16_000;
-    static final int GENERATE_KG_RANGE = 10_600;
 
     // Folder holding the manifest files this tally reads.
     final Path dataDir;
@@ -93,10 +79,11 @@ public class BatchTally {
     public static void main(String[] args) throws Exception {
         String cmd = args.length > 0 ? args[0] : "run";
         switch (cmd) {
-            case "generate" -> generate();
+            case "generate" -> DataGenerator.generate();
             case "summary" -> reportFailure(() -> new BatchTally().summaryOnce());
-            case "stress" -> stress(intArg(args, 1, DEFAULT_STRESS_RUNS),
-                    intArg(args, 2, DEFAULT_STRESS_THREADS));
+            case "stress" -> StressRunner.stress(
+                    intArg(args, 1, StressRunner.DEFAULT_STRESS_RUNS),
+                    intArg(args, 2, StressRunner.DEFAULT_STRESS_THREADS));
             default -> reportFailure(() -> new BatchTally().runOnce());
         }
     }
@@ -189,24 +176,16 @@ public class BatchTally {
     // No default: Consignment is sealed, so a new type fails to compile here until it is handled.
     static long limitKg(Consignment c) {
         return switch (c) {
-            case Domestic d -> DOMESTIC_LIMIT_KG;
-            case Export e -> EXPORT_LIMIT_KG;
+            case Domestic ignored -> DOMESTIC_LIMIT_KG;
+            case Export ignored -> EXPORT_LIMIT_KG;
         };
     }
 
     // No default, for the same reason as limitKg.
     static String limitLabel(Consignment c) {
         return switch (c) {
-            case Domestic d -> "domestic limit " + DOMESTIC_LIMIT_KG;
-            case Export e -> "export limit " + EXPORT_LIMIT_KG;
-        };
-    }
-
-    // No default, for the same reason as limitKg. The text written to a manifest file.
-    static String typeName(Consignment c) {
-        return switch (c) {
-            case Domestic d -> "DOMESTIC";
-            case Export e -> "EXPORT";
+            case Domestic ignored -> "domestic limit " + DOMESTIC_LIMIT_KG;
+            case Export ignored -> "export limit " + EXPORT_LIMIT_KG;
         };
     }
 
@@ -365,136 +344,5 @@ public class BatchTally {
         }
         out.sort(Comparator.naturalOrder());
         return out;
-    }
-
-    // ---------------------------------------------------------------- generate
-    static void generate() throws IOException {
-        clearData();
-        Random rnd = new Random(GENERATE_SEED);
-        long expectedGrand = 0;
-        long expectedOverweight = 0;
-        Set<String> expectedWarnings = new HashSet<>();
-        for (int i = 0; i < FILES; i++) {
-            List<Consignment> records = randomRecords(rnd, i + 1);
-            for (Consignment c : records) {
-                expectedGrand += c.kg();
-                if (c.kg() > limitKg(c)) {
-                    expectedOverweight++;
-                    expectedWarnings.add(flagText(c));
-                }
-            }
-            writeManifest(records);
-        }
-        writeExpected(expectedGrand, expectedOverweight, expectedWarnings.size());
-    }
-
-    static void clearData() throws IOException {
-        Files.createDirectories(DATA);
-        try (DirectoryStream<Path> ds = Files.newDirectoryStream(DATA, "*.log")) {
-            for (Path p : ds) {
-                Files.delete(p);
-            }
-        }
-    }
-
-    // The random calls are made in the same order as before, so the data stays the same.
-    static List<Consignment> randomRecords(Random rnd, int fileNumber) {
-        String vessel = String.format("VESSEL_%03d", fileNumber);
-        List<Consignment> records = new ArrayList<>();
-        for (int j = 0; j < RECORDS_PER_FILE; j++) {
-            String container = String.format("DUA%03d-%02d", fileNumber, j + 1);
-            boolean export = rnd.nextBoolean();
-            long kg = GENERATE_MIN_KG + rnd.nextInt(GENERATE_KG_RANGE);
-            records.add(export ? new Export(vessel, container, kg)
-                    : new Domestic(vessel, container, kg));
-        }
-        return records;
-    }
-
-    static void writeManifest(List<Consignment> records) throws IOException {
-        StringBuilder sb = new StringBuilder();
-        for (Consignment c : records) {
-            sb.append(c.vessel()).append(',').append(c.id()).append(',')
-                    .append(typeName(c)).append(',').append(c.kg()).append('\n');
-        }
-        String vessel = records.get(0).vessel();
-        Files.writeString(DATA.resolve(vessel + "_manifest.log"), sb.toString());
-    }
-
-    static void writeExpected(long grand, long overweight, int flags) throws IOException {
-        String line = grand + "," + overweight + "," + flags + "\n";
-        Files.writeString(DATA.resolve(EXPECTED_FILE), line);
-        System.out.println("Generated " + FILES + " files. Expected: grand total " + grand
-                + ", overweight containers " + overweight + ", " + flags + " overweight flags.");
-    }
-
-    // ---------------------------------------------------------------- stress
-    // Tallies the results of a stress session. Used by the calling thread only.
-    static final class StressCounts {
-        int wrong;
-        int crashedRuns;
-        int shown;
-
-        boolean showNext() {
-            return shown++ < STRESS_LINES_SHOWN;
-        }
-    }
-
-    static void stress(int runs, int threads) throws Exception {
-        long[] expected = readExpected();
-        READERS_OPENED.set(0);
-        READERS_CLOSED.set(0);
-        StressCounts counts = new StressCounts();
-        for (int i = 0; i < runs; i++) {
-            stressRun(i, threads, expected, counts);
-        }
-        System.out.println("--- " + runs + " runs on " + threads + " threads: " + counts.wrong
-                + " wrong, " + counts.crashedRuns + " with a crashed worker, "
-                + (runs - counts.wrong) + " correct");
-        System.out.println("--- log readers opened: " + READERS_OPENED.get()
-                + ", closed: " + READERS_CLOSED.get());
-    }
-
-    // EXPECTED.txt holds: grand total, overweight containers, overweight flags.
-    static long[] readExpected() throws IOException {
-        String[] e = Files.readString(DATA.resolve(EXPECTED_FILE)).trim().split(",");
-        return new long[] {Long.parseLong(e[0]), Long.parseLong(e[1]), Long.parseLong(e[2])};
-    }
-
-    static void stressRun(int run, int threads, long[] expected, StressCounts counts)
-            throws Exception {
-        BatchTally job = new BatchTally();
-        long grand;
-        try {
-            grand = job.tally(threads);
-        } catch (ManifestException ex) {
-            // Stress measures failures rather than stopping at the first one. With submit() a
-            // worker failure reaches the caller here, so the run is counted as wrong and with
-            // a crashed worker, and it appears in the summary line.
-            counts.wrong++;
-            counts.crashedRuns++;
-            if (counts.showNext()) {
-                System.out.println("run " + run + ": failed, a worker thread crashed: " + ex);
-            }
-            return;
-        }
-        recordRun(run, grand, job, expected, counts);
-    }
-
-    // A run that finished is either correct or wrong. Failed runs are counted in stressRun.
-    static void recordRun(int run, long grand, BatchTally job, long[] expected,
-            StressCounts counts) {
-        boolean bad = grand != expected[0] || job.overweightContainers != expected[1]
-                || job.warnings.size() != expected[2];
-        if (!bad) {
-            return;
-        }
-        counts.wrong++;
-        if (counts.showNext()) {
-            System.out.println("run " + run + ": grand " + grand + " (expected " + expected[0]
-                    + "), overweight containers " + job.overweightContainers + " (expected "
-                    + expected[1] + "), overweight flags " + job.warnings.size() + " (expected "
-                    + expected[2] + ")");
-        }
     }
 }
