@@ -1,5 +1,6 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,6 +32,15 @@ class FailuresTest {
         assertTrue(e.getMessage().contains("bad.log line 2"), e.getMessage());
         assertInstanceOf(NumberFormatException.class, e.getCause());
         assertTrue(e.getCause().getMessage().contains("26000kg"), e.getCause().getMessage());
+    }
+
+    @Test
+    void lineWithTooFewFieldsReportsFileAndLine() throws Exception {
+        Manifests.write(dir, "bad.log", GOOD, "VESSEL_001,DUA001-02,EXPORT");
+        ManifestException e = failingRun();
+        assertTrue(e.getMessage().contains("bad.log line 2"), e.getMessage());
+        assertTrue(e.getMessage().contains("expected 4 fields but found 3"), e.getMessage());
+        assertNull(e.getCause());
     }
 
     @Test
