@@ -1,0 +1,82 @@
+# java -cp target\classes BatchTally run, 20 times, each in a fresh JVM (8 threads, clean data/, commit e328e68). Per run: first two output lines, then the exit code.
+# run 1
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 2
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 3
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 4
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 5
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 6
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 7
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 8
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 9
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 10
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 11
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 12
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 13
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 14
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 15
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 16
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 17
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 18
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 19
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# run 20
+150 vessels loaded, 191802923 kg in total.
+251 containers over their legal limit, for example:
+# exit code: 0
+# matched: 20 of 20
