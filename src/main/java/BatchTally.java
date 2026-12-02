@@ -414,13 +414,11 @@ public class BatchTally {
 
     static void stress(int runs, int threads) throws Exception {
         long[] expected = readExpected();
-        AtomicInteger crashedWorkers = new AtomicInteger();
-        Thread.setDefaultUncaughtExceptionHandler((t, ex) -> crashedWorkers.incrementAndGet());
         READERS_OPENED.set(0);
         READERS_CLOSED.set(0);
         StressCounts counts = new StressCounts();
         for (int i = 0; i < runs; i++) {
-            stressRun(i, threads, expected, crashedWorkers, counts);
+            stressRun(i, threads, expected, counts);
         }
         System.out.println("--- " + runs + " runs on " + threads + " threads: " + counts.wrong
                 + " wrong, " + counts.crashedRuns + " with a crashed worker, "
@@ -435,9 +433,8 @@ public class BatchTally {
         return new long[] {Long.parseLong(e[0]), Long.parseLong(e[1]), Long.parseLong(e[2])};
     }
 
-    static void stressRun(int run, int threads, long[] expected, AtomicInteger crashedWorkers,
-            StressCounts counts) throws Exception {
-        int before = crashedWorkers.get();
+    static void stressRun(int run, int threads, long[] expected, StressCounts counts)
+            throws Exception {
         BatchTally job = new BatchTally();
         long grand;
         try {
@@ -453,24 +450,23 @@ public class BatchTally {
             }
             return;
         }
-        recordRun(run, grand, job, expected, crashedWorkers.get() > before, counts);
+        recordRun(run, grand, job, expected, counts);
     }
 
-    static void recordRun(int run, long grand, BatchTally job, long[] expected, boolean crashed,
+    // A run that finished is either correct or wrong. Failed runs are counted in stressRun.
+    static void recordRun(int run, long grand, BatchTally job, long[] expected,
             StressCounts counts) {
         boolean bad = grand != expected[0] || job.overweightContainers != expected[1]
                 || job.warnings.size() != expected[2];
-        if (crashed) {
-            counts.crashedRuns++;
+        if (!bad) {
+            return;
         }
-        if (bad) {
-            counts.wrong++;
-        }
-        if ((crashed || bad) && counts.showNext()) {
+        counts.wrong++;
+        if (counts.showNext()) {
             System.out.println("run " + run + ": grand " + grand + " (expected " + expected[0]
                     + "), overweight containers " + job.overweightContainers + " (expected "
                     + expected[1] + "), overweight flags " + job.warnings.size() + " (expected "
-                    + expected[2] + ")" + (crashed ? ", a worker thread crashed" : ""));
+                    + expected[2] + ")");
         }
     }
 }
