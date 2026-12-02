@@ -265,6 +265,13 @@ damage is mostly silent wrong figures. The reason for that difference was not me
 - **Follow-up**: a separate limit on each `Future.get` lets a slow run wait up to one minute per
   file. Commit `ba4e934` replaced it with one deadline for the whole run, proven by the test
   `totalWaitIsBoundedAcrossFiles`.
+- **Known limit**: the deadline relies on workers responding to an interrupt. On a timeout or
+  failure, `shutdownNow()` interrupts the running workers, but a read blocked in the operating
+  system (for example on a hung network drive) does not respond to an interrupt, and the pool's
+  `close()` waits for running tasks to finish. Such a run would not end at the deadline; it would
+  end only when the blocked read returns. This is a limit of the current design, not something
+  it fixes. Not waiting for those tasks would let the run end on time, but the blocked reader
+  would then be left open, which breaks the rule that every reader is closed (fix 4, see 1.5).
 
 ## 4. Summary of hypothesis checks
 
@@ -339,3 +346,30 @@ The bad-input demos use a temporary folder under `$env:TEMP` holding a `data` fo
 `VESSEL_001_manifest.log`. Insert the bad line after line 30 (or create a directory named
 `data\bad.log`), then run `java -cp <project>\target\classes BatchTally run` with that folder as
 the working directory. Never change files in the project's `data/`.
+
+## 6. Evidence index
+
+One row per group of files in `evidence/`. "Code" is the commit whose code produced the files;
+"Added in" is the commit that added them. Stress figures are from the `--- ... runs on ...` and
+`--- log readers ...` summary lines in each file. `14-head-check-*` is the set for the current
+code. `11-final-check-*` is replaced by it (captured before the later review fixes).
+
+| Group | What it shows | Code | Added in |
+|-------|---------------|------|----------|
+| [00-baseline-*](evidence/00-baseline-run1.txt) | Starter: 196 to 200 of 200 stress runs wrong, readers closed 0, `run` matched 0 of 20, bad input and timeout exit 0 | `99cd405` | `79d6596` |
+| [00-preservation-*](evidence/00-preservation-1thread.txt) | Starter, one thread: 20 of 20 correct; `run` line formats | `99cd405` | `79d6596` |
+| [probes/](evidence/probes/CrashProbe.java) | CrashProbe and TimeoutProbe sources (compile against the starter only) | `99cd405` | `79d6596` |
+| [01-totals-*](evidence/01-totals-run1.txt) | Fix 1: 149 to 195 of 200 still wrong (shared counter and flag list remain); grand total exact in every printed run without a crash | `09f20c7` | `09f20c7` |
+| [02-counter-*](evidence/02-counter-run1.txt) | Fix 2: 148 to 200 of 200 still wrong (shared flag list remains); count 251 in every printed run without a crash | `63fcab4` | `63fcab4` |
+| [03-warnings-*](evidence/03-warnings-run1.txt) | Fix 3: 0 wrong, 0 crashed in all five; readers still closed 0 | `fbe2442` | `fbe2442` |
+| [04-readers-*](evidence/04-readers-run1.txt) | Fix 4: readers opened 30000, closed 30000 | `75bffe2` | `75bffe2` |
+| [05-submit-*](evidence/05-submit-badinput-abc.txt) | Fix 5: bad input fails with file, line and cause, exit 1; clean stress 0 wrong | `b5fc5b9` | `b5fc5b9` |
+| [06-pool-*](evidence/06-pool-timeout.txt) | Fix 6: timeout 0 s fails with a `TimeoutException` cause, exit 1; clean stress 0 wrong | `42fc45b` | `42fc45b` |
+| [07-final-*](evidence/07-final-run1.txt) | All six fixes: 0 wrong, `stress 500 8` 0 wrong, `run` matched 20 of 20, bad input exit 1 | `42fc45b` | `18b1f3a` |
+| [08-sealed-*](evidence/08-sealed-compile-error.txt) | Sealed model: adding a type fails to compile at both limit switches; stress 0 wrong | `1b555fd` | `1b555fd` |
+| [09-summary-*](evidence/09-summary-output.txt) | `summary` output, top five vessels (VESSEL_025: 7 first) | `384a9d1` | `384a9d1` |
+| [10-tests.txt](evidence/10-tests.txt) | JUnit suite: 18 tests, 0 failures | `b1b238e` | `b1b238e` |
+| [11-final-check-*](evidence/11-final-check-run1.txt) | Replaced by `14-head-check-*`. Stress 0 wrong, 0 crashed, opened equals closed | `ecf3124` | `81365b0` |
+| [12-review-tests.txt](evidence/12-review-tests.txt) | JUnit suite after the deadline and short-line changes: 22 tests, 0 failures | `d2ab197` | `d2ab197` |
+| [13-error-*](evidence/13-error-badinput-abc.txt) | `error:` and `caused by:` lines instead of a stack trace, exit 1 | `e328e68` | `e328e68` |
+| [14-head-check-*](evidence/14-head-check-run1.txt) | Current code: 0 wrong in all five `stress 200 16` and in `stress 500 8`, `stress 20 1` 20 correct, `run` matched 20 of 20, 23 tests pass | `e328e68` | `d4ab33b` |

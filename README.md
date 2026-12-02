@@ -30,6 +30,8 @@ java -cp target/classes BatchTally summary
 # with the known correct answer in data/EXPECTED.txt (default 200 runs on 16 threads)
 java -cp target/classes BatchTally stress
 java -cp target/classes BatchTally stress 500 8     # runs, then threads
+# on the fixed code "with a crashed worker" counts runs that failed with a manifest
+# error; no worker thread dies silently any more
 
 # regenerate the sample data (optional; rewrites data/ and the expected answer).
 # The seed is fixed (42), so it writes the same files every time.
