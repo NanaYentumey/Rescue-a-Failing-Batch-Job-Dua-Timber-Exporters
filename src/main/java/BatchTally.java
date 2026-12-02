@@ -5,6 +5,7 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -34,7 +35,9 @@ public class BatchTally {
     static final String EXPECTED_FILE = "EXPECTED.txt";
 
     static final int FIELD_COUNT = 4;
+    // Limit for one whole run, not for each file.
     static final long TIMEOUT_SECONDS = 60;
+    static final long MILLIS_PER_SECOND = 1_000L;
     static final long DOMESTIC_LIMIT_KG = 28_000L;
     static final long EXPORT_LIMIT_KG = 26_000L;
     static final int SUMMARY_LIMIT = 5;
@@ -55,6 +58,8 @@ public class BatchTally {
 
     // Folder holding the manifest files this tally reads.
     final Path dataDir;
+    // Limit for reading every file of one run. Tests can set a shorter one.
+    final Duration timeout;
 
     // The fields below are written only by the calling thread, after the pool has finished.
     // Kilograms loaded per vessel.
@@ -75,7 +80,12 @@ public class BatchTally {
     }
 
     BatchTally(Path dataDir) {
+        this(dataDir, Duration.ofSeconds(TIMEOUT_SECONDS));
+    }
+
+    BatchTally(Path dataDir, Duration timeout) {
         this.dataDir = dataDir;
+        this.timeout = timeout;
     }
 
     public static void main(String[] args) throws Exception {
@@ -191,7 +201,9 @@ public class BatchTally {
     }
 
     // Reads every file on the pool and returns the results in file order.
+    // One deadline, set here, covers the whole run rather than each file in turn.
     List<FileResult> readAll(List<Path> files, int threads) {
+        long deadline = System.nanoTime() + timeout.toNanos();
         // close() shuts the pool down and waits for running tasks, so no worker outlives this.
         try (ExecutorService pool = Executors.newFixedThreadPool(threads)) {
             List<Future<FileResult>> futures = new ArrayList<>();
@@ -199,7 +211,7 @@ public class BatchTally {
                 futures.add(pool.submit(() -> readFile(f)));
             }
             try {
-                return collect(files, futures);
+                return collect(files, futures, deadline);
             } catch (RuntimeException e) {
                 // A timeout or failed file ends the run. Cancel queued files so close() does
                 // not wait for them, then pass the failure on. No partial totals are kept.
@@ -210,28 +222,40 @@ public class BatchTally {
     }
 
     // Collects the results in file order. The first failed file ends the run with its cause.
-    static List<FileResult> collect(List<Path> files, List<Future<FileResult>> futures) {
+    List<FileResult> collect(List<Path> files, List<Future<FileResult>> futures, long deadline) {
         List<FileResult> results = new ArrayList<>();
         for (int i = 0; i < futures.size(); i++) {
-            results.add(await(files.get(i), futures.get(i)));
+            results.add(await(files.get(i), futures.get(i), deadline));
         }
         return results;
     }
 
-    static FileResult await(Path file, Future<FileResult> future) {
+    // Waits only for the time left before the deadline. Once it has passed, the wait is zero,
+    // so a result that is not ready yet ends the run at once with a TimeoutException.
+    FileResult await(Path file, Future<FileResult> future, long deadline) {
         try {
-            return future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            long left = Math.max(0L, deadline - System.nanoTime());
+            return future.get(left, TimeUnit.NANOSECONDS);
         } catch (ExecutionException e) {
             if (e.getCause() instanceof ManifestException m) {
                 throw m;
             }
             throw new ManifestException(file, "worker failed", e.getCause());
         } catch (TimeoutException e) {
-            throw new ManifestException(file, "not read within " + TIMEOUT_SECONDS + " s", e);
+            throw new ManifestException(file, "not read within the " + limitText()
+                    + " limit for the run", e);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new ManifestException(file, "interrupted while waiting for the result", e);
         }
+    }
+
+    // The run limit as text: whole seconds as "60 s", anything else in milliseconds.
+    String limitText() {
+        if (timeout.toMillis() % MILLIS_PER_SECOND == 0) {
+            return timeout.toSeconds() + " s";
+        }
+        return timeout.toMillis() + " ms";
     }
 
     // Runs on the calling thread only, so a plain HashMap is safe here.
