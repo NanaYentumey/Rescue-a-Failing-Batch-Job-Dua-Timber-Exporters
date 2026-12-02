@@ -1,0 +1,4 @@
+# java -cp target\classes BatchTally stress abc (non-numeric runs argument, commit db273af). Expected: usage line and reason on stderr, no stack trace, exit code 2.
+usage: stress [runs] [threads]  (both whole numbers of at least 1)
+not a whole number: abc
+# exit code: 2

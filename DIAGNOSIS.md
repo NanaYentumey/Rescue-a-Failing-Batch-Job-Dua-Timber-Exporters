@@ -332,6 +332,10 @@ which is the same sample data.
 exception types. `TimeoutProbe` delays the last file by 65 seconds, runs `tally(1)` and takes about
 one minute.
 
+The commands are the same on the fixed code. There, `BatchTally` keeps the command dispatch,
+parsing, the pool, merging, `run` and `summary`; the `stress` harness is in `StressRunner` and
+`generate` is in `DataGenerator`. Line numbers in this document refer to the starter only.
+
 Evidence files are plain ASCII. Each starts with a `# ` header stating the command and input and
 ends with `# exit code: N`. In Windows PowerShell 5.1, capture through `cmd` so stdout and stderr
 are kept as ASCII:
@@ -351,8 +355,10 @@ the working directory. Never change files in the project's `data/`.
 
 One row per group of files in `evidence/`. "Code" is the commit whose code produced the files;
 "Added in" is the commit that added them. Stress figures are from the `--- ... runs on ...` and
-`--- log readers ...` summary lines in each file. `14-head-check-*` is the set for the current
-code. `11-final-check-*` is replaced by it (captured before the later review fixes).
+`--- log readers ...` summary lines in each file. `15-head-check-*` is the set for the current
+code. `14-head-check-*` and `11-final-check-*` are replaced by it (captured before later review
+fixes). In the Maven test captures, the absolute project folder is written as `<project>` and
+the user's home folder as `<home>`; nothing else in those files was changed.
 
 | Group | What it shows | Code | Added in |
 |-------|---------------|------|----------|
@@ -372,4 +378,5 @@ code. `11-final-check-*` is replaced by it (captured before the later review fix
 | [11-final-check-*](evidence/11-final-check-run1.txt) | Replaced by `14-head-check-*`. Stress 0 wrong, 0 crashed, opened equals closed | `ecf3124` | `81365b0` |
 | [12-review-tests.txt](evidence/12-review-tests.txt) | JUnit suite after the deadline and short-line changes: 22 tests, 0 failures | `d2ab197` | `d2ab197` |
 | [13-error-*](evidence/13-error-badinput-abc.txt) | `error:` and `caused by:` lines instead of a stack trace, exit 1 | `e328e68` | `e328e68` |
-| [14-head-check-*](evidence/14-head-check-run1.txt) | Current code: 0 wrong in all five `stress 200 16` and in `stress 500 8`, `stress 20 1` 20 correct, `run` matched 20 of 20, 23 tests pass | `e328e68` | `d4ab33b` |
+| [14-head-check-*](evidence/14-head-check-run1.txt) | Replaced by `15-head-check-*`. 0 wrong in all five `stress 200 16` and in `stress 500 8`, `stress 20 1` 20 correct, `run` matched 20 of 20, 23 tests pass | `e328e68` | `d4ab33b` |
+| [15-head-check-*](evidence/15-head-check-run1.txt) | Current code: 0 wrong, 0 crashed and readers opened equal closed in all five identical `stress 200 16` and in `stress 500 8`, `stress 20 1` 20 correct, `run` matched 20 of 20, 32 tests pass, `stress abc` prints the usage error and exits 2 | `db273af` | commit `docs: update README and refresh verification evidence` |

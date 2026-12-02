@@ -8,13 +8,13 @@
 [INFO] Loaded 24707 auto-discovered prefixes for remote repository central (prefixes-central.txt)
 [INFO] 
 [INFO] --- resources:3.5.0:resources (default-resources) @ dua-timber-exporters ---
-[INFO] skip non existing resourceDirectory C:\Users\nanae\Desktop\Amalitech\SE04\1793642674019-a7e464fb\java-advanced-b-dua-timber-exporters\src\main\resources
+[INFO] skip non existing resourceDirectory <project>\src\main\resources
 [INFO] 
 [INFO] --- compiler:3.13.0:compile (default-compile) @ dua-timber-exporters ---
 [INFO] Nothing to compile - all classes are up to date.
 [INFO] 
 [INFO] --- resources:3.5.0:testResources (default-testResources) @ dua-timber-exporters ---
-[INFO] skip non existing resourceDirectory C:\Users\nanae\Desktop\Amalitech\SE04\1793642674019-a7e464fb\java-advanced-b-dua-timber-exporters\src\test\resources
+[INFO] skip non existing resourceDirectory <project>\src\test\resources
 [INFO] 
 [INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ dua-timber-exporters ---
 [INFO] Nothing to compile - all classes are up to date.

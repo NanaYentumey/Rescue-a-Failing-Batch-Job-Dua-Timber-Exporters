@@ -1,0 +1,4 @@
+# java -cp target\classes BatchTally stress 500 8 (8 threads, clean data/, commit db273af)
+--- 500 runs on 8 threads: 0 wrong, 0 with a crashed worker, 500 correct
+--- log readers opened: 75000, closed: 75000
+# exit code: 0
