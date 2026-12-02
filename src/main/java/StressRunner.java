@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.List;
 
 // The stress command: runs the tally many times and compares each result with
 // data/EXPECTED.txt. A test harness for the tally, not part of it.
@@ -9,6 +10,8 @@ final class StressRunner {
     static final int DEFAULT_STRESS_THREADS = 16;
     // The stress command prints at most this many per-run lines.
     static final int STRESS_LINES_SHOWN = 10;
+    // Extra indent for the cause lines under a failed run line.
+    static final String CAUSE_INDENT = "  ";
 
     private StressRunner() {
     }
@@ -61,11 +64,18 @@ final class StressRunner {
             tally.wrong++;
             tally.crashedRuns++;
             if (tally.shouldPrintNext()) {
-                System.out.println("run " + run + ": failed, a worker thread crashed: " + ex);
+                printFailure(run, ex);
             }
             return;
         }
         recordRun(run, grand, job, expected, tally);
+    }
+
+    // The failure message on the run line, then each cause from errorLines, indented.
+    static void printFailure(int run, ManifestException ex) {
+        List<String> lines = BatchTally.errorLines(ex);
+        System.out.println("run " + run + ": failed, a worker thread crashed: " + ex.getMessage());
+        lines.subList(1, lines.size()).forEach(line -> System.out.println(CAUSE_INDENT + line));
     }
 
     // A run that finished is either correct or wrong. Failed runs are counted in stressRun.

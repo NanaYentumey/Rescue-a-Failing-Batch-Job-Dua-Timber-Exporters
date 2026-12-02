@@ -76,6 +76,20 @@ class FailuresTest {
     }
 
     @Test
+    void workerFailureNamesTheCauseClass() throws Exception {
+        Manifests.write(dir, "a.log", GOOD);
+        BatchTally job = new BatchTally(dir) {
+            @Override FileResult readFile(Path f) {
+                throw new IllegalStateException("broken reader");
+            }
+        };
+        ManifestException e = assertThrows(ManifestException.class, () -> job.tally(THREADS));
+        assertTrue(e.getMessage().contains("worker failed with java.lang.IllegalStateException"),
+                e.getMessage());
+        assertInstanceOf(IllegalStateException.class, e.getCause());
+    }
+
+    @Test
     void oneBadFileAmongGoodFilesFailsTheRun() throws Exception {
         Manifests.write(dir, "a.log", GOOD);
         Manifests.write(dir, "b.log", "VESSEL_002,DUA002-01,EXPORT,abc");

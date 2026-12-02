@@ -41,8 +41,14 @@ public class BatchTally {
     static final int RUN_THREADS = 8;
     // Number of example flags the run command prints.
     static final int EXAMPLE_FLAGS = 5;
+    // Exit code of a command that finished normally.
+    static final int EXIT_OK = 0;
     // Exit code of run and summary when the tally fails.
     static final int EXIT_FAILURE = 1;
+    // Exit code when the command-line arguments are not valid.
+    static final int EXIT_USAGE = 2;
+    static final String STRESS_USAGE =
+            "usage: stress [runs] [threads]  (both whole numbers of at least 1)";
 
     // Folder holding the manifest files this tally reads.
     final Path dataDir;
@@ -76,16 +82,43 @@ public class BatchTally {
         this.timeout = timeout;
     }
 
+    // The only place that exits the JVM, and only for a non-zero code, so a successful
+    // command ends normally.
     public static void main(String[] args) throws Exception {
-        String cmd = args.length > 0 ? args[0] : "run";
-        switch (cmd) {
-            case "generate" -> DataGenerator.generate();
-            case "summary" -> reportFailure(() -> new BatchTally().summaryOnce());
-            case "stress" -> StressRunner.stress(
-                    intArg(args, 1, StressRunner.DEFAULT_STRESS_RUNS),
-                    intArg(args, 2, StressRunner.DEFAULT_STRESS_THREADS));
-            default -> reportFailure(() -> new BatchTally().runOnce());
+        int code = dispatch(args);
+        if (code != EXIT_OK) {
+            System.exit(code);
         }
+    }
+
+    // Runs the command named by the first argument and returns its exit code.
+    static int dispatch(String[] args) throws Exception {
+        String cmd = args.length > 0 ? args[0] : "run";
+        return switch (cmd) {
+            case "generate" -> {
+                DataGenerator.generate();
+                yield EXIT_OK;
+            }
+            case "summary" -> reportFailure(() -> new BatchTally().summaryOnce());
+            case "stress" -> stressCommand(args);
+            default -> reportFailure(() -> new BatchTally().runOnce());
+        };
+    }
+
+    // Bad arguments print the usage line and the bad value to stderr, without a stack trace.
+    static int stressCommand(String[] args) throws Exception {
+        int runs;
+        int threads;
+        try {
+            runs = countArg(args, 1, StressRunner.DEFAULT_STRESS_RUNS);
+            threads = countArg(args, 2, StressRunner.DEFAULT_STRESS_THREADS);
+        } catch (UsageException e) {
+            System.err.println(STRESS_USAGE);
+            System.err.println(e.getMessage());
+            return EXIT_USAGE;
+        }
+        StressRunner.stress(runs, threads);
+        return EXIT_OK;
     }
 
     // A command that may end with a ManifestException.
@@ -93,14 +126,16 @@ public class BatchTally {
         void run() throws Exception;
     }
 
-    // A failed run prints a short error with its causes instead of a stack trace, then exits.
-    // Only ManifestException is handled here; anything else is a bug and keeps its stack trace.
-    static void reportFailure(Command command) throws Exception {
+    // A failed run prints a short error with its causes instead of a stack trace and returns
+    // EXIT_FAILURE. Only ManifestException is handled here; anything else is a bug and keeps
+    // its stack trace.
+    static int reportFailure(Command command) throws Exception {
         try {
             command.run();
+            return EXIT_OK;
         } catch (ManifestException e) {
             errorLines(e).forEach(System.err::println);
-            System.exit(EXIT_FAILURE);
+            return EXIT_FAILURE;
         }
     }
 
@@ -114,8 +149,21 @@ public class BatchTally {
         return lines;
     }
 
-    static int intArg(String[] args, int index, int fallback) {
-        return args.length > index ? Integer.parseInt(args[index]) : fallback;
+    // The argument at index as a whole number of at least 1, or the fallback when it is absent.
+    static int countArg(String[] args, int index, int fallback) {
+        if (args.length <= index) {
+            return fallback;
+        }
+        int value;
+        try {
+            value = Integer.parseInt(args[index]);
+        } catch (NumberFormatException e) {
+            throw new UsageException("not a whole number: " + args[index]);
+        }
+        if (value < 1) {
+            throw new UsageException("must be at least 1: " + args[index]);
+        }
+        return value;
     }
 
     // Read one log file. Its figures are kept locally and returned.
@@ -195,6 +243,9 @@ public class BatchTally {
     }
 
     long tally(int threads) throws Exception {
+        if (threads < 1) {
+            throw new IllegalArgumentException("threads must be at least 1, was " + threads);
+        }
         List<FileResult> results = readAll(listData(), threads);
         vesselTotals = mergeTotals(results);
         overweightByVessel = mergeCounts(results, FileResult::overweightByVessel);
@@ -222,6 +273,9 @@ public class BatchTally {
             } catch (RuntimeException e) {
                 // A timeout or failed file ends the run. Cancel queued files so close() does
                 // not wait for them, then pass the failure on. No partial totals are kept.
+                // Residual risk: shutdownNow() only interrupts running tasks. A task that
+                // ignores the interrupt (for example a read blocked in the operating system)
+                // keeps running, and close() waits for it. See DIAGNOSIS.md 1.9 "Known limit".
                 pool.shutdownNow();
                 throw e;
             }
@@ -247,7 +301,8 @@ public class BatchTally {
             if (e.getCause() instanceof ManifestException m) {
                 throw m;
             }
-            throw new ManifestException(file, "worker failed", e.getCause());
+            throw new ManifestException(file, "worker failed with "
+                    + e.getCause().getClass().getName(), e.getCause());
         } catch (TimeoutException e) {
             throw new ManifestException(file, "not read within the " + limitText()
                     + " limit for the run", e);
