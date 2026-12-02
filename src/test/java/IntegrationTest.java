@@ -24,9 +24,10 @@ class IntegrationTest {
     void everyReaderIsClosedAfterSuccessfulRun() throws Exception {
         int opened = BatchTally.READERS_OPENED.get();
         int closed = BatchTally.READERS_CLOSED.get();
+        int files = Manifests.sampleLogFiles().size();
         new BatchTally(Manifests.SAMPLE_DATA).tally(THREADS);
-        assertEquals(Manifests.SAMPLE_FILES, BatchTally.READERS_OPENED.get() - opened);
-        assertEquals(Manifests.SAMPLE_FILES, BatchTally.READERS_CLOSED.get() - closed);
+        assertEquals(files, BatchTally.READERS_OPENED.get() - opened);
+        assertEquals(files, BatchTally.READERS_CLOSED.get() - closed);
     }
 
     @Test
@@ -57,8 +58,8 @@ class IntegrationTest {
     void runCommandPrintsExistingWording() throws Exception {
         long[] expected = Manifests.expected();
         String[] lines = captureRun().split("\\R");
-        assertEquals(Manifests.SAMPLE_FILES + " vessels loaded, " + expected[0] + " kg in total.",
-                lines[0]);
+        int vessels = Manifests.sampleVesselCount();
+        assertEquals(vessels + " vessels loaded, " + expected[0] + " kg in total.", lines[0]);
         assertEquals(expected[1] + " containers over their legal limit, for example:", lines[1]);
     }
 

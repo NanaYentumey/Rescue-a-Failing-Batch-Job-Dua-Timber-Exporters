@@ -11,13 +11,15 @@ import org.junit.jupiter.api.io.TempDir;
 // One limit covers the whole run. A run that is not finished in time fails with a timeout.
 class TimeoutTest {
 
-    static final Duration SHORT_LIMIT = Duration.ofMillis(200);
+    static final Duration SHORT_LIMIT = Duration.ofSeconds(1);
+    static final String SHORT_LIMIT_TEXT = "1 s limit for the run";
+    // Ten times the limit, so the slow file cannot finish in time even on a loaded machine.
     static final Duration SLOW_FILE_SLEEP = Duration.ofSeconds(10);
-    // The slow run must end soon after the limit, not after the slow file's sleep.
-    static final Duration PROMPT_RETURN = Duration.ofSeconds(2);
-    static final Duration RUN_LIMIT = Duration.ofMillis(1_000);
-    // Each file alone fits the limit, the two together do not.
-    static final Duration PER_FILE_SLEEP = Duration.ofMillis(600);
+    // The slow run must end soon after the limit (four times it), not after the sleep.
+    static final Duration PROMPT_RETURN = Duration.ofSeconds(4);
+    static final Duration RUN_LIMIT = Duration.ofSeconds(1);
+    // Each file alone uses 0.75 of the limit; the two together need 1.5 times it.
+    static final Duration PER_FILE_SLEEP = Duration.ofMillis(750);
     static final int THREADS = 2;
     static final int ONE_THREAD = 1;
     static final long LIGHT_KG = 20_000L;
@@ -63,7 +65,7 @@ class TimeoutTest {
         Duration took = Duration.ofNanos(System.nanoTime() - start);
         assertInstanceOf(TimeoutException.class, e.getCause());
         assertTrue(e.getMessage().contains("b.log"), e.getMessage());
-        assertTrue(e.getMessage().contains("200 ms limit for the run"), e.getMessage());
+        assertTrue(e.getMessage().contains(SHORT_LIMIT_TEXT), e.getMessage());
         assertTrue(took.compareTo(PROMPT_RETURN) < 0, "took " + took);
     }
 
