@@ -359,6 +359,9 @@ One row per group of files in `evidence/`. "Code" is the commit whose code produ
 code. `14-head-check-*` and `11-final-check-*` are replaced by it (captured before later review
 fixes). In the Maven test captures, the absolute project folder is written as `<project>` and
 the user's home folder as `<home>`; nothing else in those files was changed.
+The later commit `chore: compile without warnings` changes no behaviour, so it adds no
+evidence set: `mvn -B test`, `run`, `summary` and `stress 200 16` were rerun on it and gave
+results identical to the captures before it (`stress 200 16` matches `15-head-check-run1.txt`).
 
 | Group | What it shows | Code | Added in |
 |-------|---------------|------|----------|

@@ -24,10 +24,11 @@ The program itself has no runtime dependencies, so `javac` alone is enough to bu
 Sample data is already in `data/`. Run every command from the project root, so `data/` is found.
 
 ```bash
-# build with javac (no Maven needed)
-javac -d target/classes src/main/java/*.java
+# build with javac (no Maven needed); with all warnings on it should print nothing
+javac -Xlint:all -d target/classes src/main/java/*.java
 
-# or build with Maven; this also runs the tests and writes the classes to the same folder
+# or build with Maven; this also runs the tests and writes the classes to the same folder.
+# The Maven build compiles with -Xlint:all and fails on any compiler warning.
 mvn -B package
 
 # run the job once and print the vessel totals and the first five overweight flags

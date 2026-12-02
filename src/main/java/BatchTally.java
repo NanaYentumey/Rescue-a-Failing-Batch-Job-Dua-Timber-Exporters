@@ -84,7 +84,7 @@ public class BatchTally {
 
     // The only place that exits the JVM, and only for a non-zero code, so a successful
     // command ends normally.
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) throws IOException {
         int code = dispatch(args);
         if (code != EXIT_OK) {
             System.exit(code);
@@ -92,7 +92,7 @@ public class BatchTally {
     }
 
     // Runs the command named by the first argument and returns its exit code.
-    static int dispatch(String[] args) throws Exception {
+    static int dispatch(String[] args) throws IOException {
         String cmd = args.length > 0 ? args[0] : "run";
         return switch (cmd) {
             case "generate" -> {
@@ -106,7 +106,7 @@ public class BatchTally {
     }
 
     // Bad arguments print the usage line and the bad value to stderr, without a stack trace.
-    static int stressCommand(String[] args) throws Exception {
+    static int stressCommand(String[] args) throws IOException {
         int runs;
         int threads;
         try {
@@ -123,13 +123,13 @@ public class BatchTally {
 
     // A command that may end with a ManifestException.
     interface Command {
-        void run() throws Exception;
+        void run() throws IOException;
     }
 
     // A failed run prints a short error with its causes instead of a stack trace and returns
     // EXIT_FAILURE. Only ManifestException is handled here; anything else is a bug and keeps
     // its stack trace.
-    static int reportFailure(Command command) throws Exception {
+    static int reportFailure(Command command) throws IOException {
         try {
             command.run();
             return EXIT_OK;
@@ -242,7 +242,7 @@ public class BatchTally {
                 + " kg (" + limitLabel(line) + ")";
     }
 
-    long tally(int threads) throws Exception {
+    long tally(int threads) throws IOException {
         if (threads < 1) {
             throw new IllegalArgumentException("threads must be at least 1, was " + threads);
         }
@@ -353,7 +353,7 @@ public class BatchTally {
         return List.copyOf(merged);
     }
 
-    void runOnce() throws Exception {
+    void runOnce() throws IOException {
         long grand = tally(RUN_THREADS);
         System.out.println(vesselTotals.size() + " vessels loaded, " + grand + " kg in total.");
         System.out.println(overweightContainers
@@ -361,7 +361,7 @@ public class BatchTally {
         warnings.stream().limit(EXAMPLE_FLAGS).forEach(w -> System.out.println("  " + w));
     }
 
-    void summaryOnce() throws Exception {
+    void summaryOnce() throws IOException {
         tally(RUN_THREADS);
         System.out.println("Vessels with most overweight containers:");
         topOverweight(overweightByVessel, SUMMARY_LIMIT)

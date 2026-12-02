@@ -29,7 +29,7 @@ final class StressRunner {
         }
     }
 
-    static void stress(int runs, int threads) throws Exception {
+    static void stress(int runs, int threads) throws IOException {
         long[] expected = readExpected();
         BatchTally.READERS_OPENED.set(0);
         BatchTally.READERS_CLOSED.set(0);
@@ -52,7 +52,7 @@ final class StressRunner {
     }
 
     static void stressRun(int run, int threads, long[] expected, StressTally tally)
-            throws Exception {
+            throws IOException {
         BatchTally job = new BatchTally();
         long grand;
         try {
