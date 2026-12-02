@@ -262,6 +262,9 @@ damage is mostly silent wrong figures. The reason for that difference was not me
   `Future.get` with `TIMEOUT_SECONDS = 60`, and on timeout or failure calls `shutdownNow()` and
   rethrows with context. Proof: `evidence/06-pool-timeout.txt` (captured with a temporarily tiny
   timeout, stated in its header) and `evidence/06-pool-run1.txt` to `06-pool-run5.txt`.
+- **Follow-up**: a separate limit on each `Future.get` lets a slow run wait up to one minute per
+  file. Commit `ba4e934` replaced it with one deadline for the whole run, proven by the test
+  `totalWaitIsBoundedAcrossFiles`.
 
 ## 4. Summary of hypothesis checks
 
@@ -297,6 +300,26 @@ javac -cp target/classes -d target/probes evidence/probes/*.java
 java -cp "target/classes;target/probes" CrashProbe 200 16
 java -cp "target/classes;target/probes" TimeoutProbe
 ```
+
+From any later commit, check the starter out into a temporary worktree, build it there and
+compile the probes from the current checkout against it (PowerShell, from the project root):
+
+```
+$proj = (Get-Location).Path
+$wt = Join-Path $env:TEMP "batchtally-starter"
+git worktree add $wt 99cd405
+Push-Location $wt
+javac -d target/classes src/main/java/*.java
+javac -cp target/classes -d target/probes "$proj/evidence/probes/*.java"
+java -cp "target/classes;target/probes" CrashProbe 200 16
+java -cp "target/classes;target/probes" TimeoutProbe
+Pop-Location
+git worktree remove --force $wt
+```
+
+`--force` is needed because the worktree now holds the build output. `git worktree list` should
+then show only the main checkout. The probes run against the starter's `data/` in the worktree,
+which is the same sample data.
 
 `CrashProbe [runs] [threads]` (defaults 200 and 16) prints the per-figure breakdown and the
 exception types. `TimeoutProbe` delays the last file by 65 seconds, runs `tally(1)` and takes about
