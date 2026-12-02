@@ -14,7 +14,8 @@ import org.junit.jupiter.api.io.TempDir;
 class FailuresTest {
 
     static final int THREADS = 4;
-    static final String GOOD = Manifests.line("VESSEL_001", "DUA001-01", "EXPORT", 20_000);
+    static final long LIGHT_KG = 20_000L;
+    static final String GOOD = Manifests.line("VESSEL_001", "DUA001-01", "EXPORT", LIGHT_KG);
 
     @TempDir
     Path dir;

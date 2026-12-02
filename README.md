@@ -13,26 +13,43 @@ what it reports.
 
 ## Running it
 
-Plain Java, no external dependencies. You need JDK 21. Sample data is already in `data/`.
+Plain Java, no runtime dependencies. You need JDK 21. Sample data is already in `data/`.
+Run every command from the project root, so `data/` is found.
 
 ```bash
-javac -d target/classes src/main/java/BatchTally.java
+# build
+javac -d target/classes src/main/java/*.java
 
-# run the job once and print the vessel totals and overweight flags
+# run the job once and print the vessel totals and the first five overweight flags
 java -cp target/classes BatchTally run
 
-# reproduce the failures: runs the job many times and compares each result
-# with the known correct answer (default 200 runs on 16 threads)
+# list the vessels with the most overweight containers (top five)
+java -cp target/classes BatchTally summary
+
+# stress [runs] [threads]: runs the job many times and compares each result
+# with the known correct answer in data/EXPECTED.txt (default 200 runs on 16 threads)
 java -cp target/classes BatchTally stress
 java -cp target/classes BatchTally stress 500 8     # runs, then threads
 
-# regenerate the sample data (optional; rewrites data/ and the expected answer)
+# regenerate the sample data (optional; rewrites data/ and the expected answer).
+# The seed is fixed (42), so it writes the same files every time.
 java -cp target/classes BatchTally generate
 ```
 
-Run `stress` first, before changing anything. It is your evidence: note how many runs
-come out wrong, how many had a worker thread crash, and the count of log readers opened
-and closed. Run it again after each fix.
+A bad manifest line, an unknown consignment type or an unreadable file stops the run with
+an error naming the file (and line), and the command exits with a non-zero code.
+
+## Tests
+
+The JUnit 5 suite needs Maven. It covers the legal limits, error reporting, totals,
+repeated concurrent runs over `data/` and reader closing.
+
+```bash
+mvn test
+```
+
+The diagnosis is in `DIAGNOSIS.md`, and the before and after stress results are in
+`evidence/`.
 
 ## What to hand in
 

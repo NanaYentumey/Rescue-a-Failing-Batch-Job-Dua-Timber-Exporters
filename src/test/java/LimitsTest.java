@@ -35,7 +35,8 @@ class LimitsTest {
     void domesticOverLimitIsFlagged() throws Exception {
         BatchTally job = tallyOne("DOMESTIC", DOMESTIC_LIMIT + 1);
         assertEquals(1, job.overweightContainers);
-        assertEquals(List.of("Overweight: DUA001-01 on VESSEL_001, 28001 kg (domestic limit 28000)"),
+        assertEquals(
+                List.of("Overweight: DUA001-01 on VESSEL_001, 28001 kg (domestic limit 28000)"),
                 job.warnings);
     }
 

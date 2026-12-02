@@ -40,7 +40,8 @@ class TotalsTest {
         Manifests.write(dir, "c.log", heavy("VESSEL_A", 2));
         BatchTally job = new BatchTally(dir);
         job.tally(THREADS);
-        List<String> order = BatchTally.topOverweight(job.overweightByVessel, BatchTally.SUMMARY_LIMIT)
+        List<String> order = BatchTally
+                .topOverweight(job.overweightByVessel, BatchTally.SUMMARY_LIMIT)
                 .stream().map(Map.Entry::getKey).toList();
         assertEquals(List.of("VESSEL_A", "VESSEL_B", "VESSEL_C"), order);
     }
